@@ -462,8 +462,9 @@ class LocalTrafficVpnService : VpnService() {
             val readBuffer = ByteBuffer.allocate(8192)
 
             while (isActive) {
-                val readyCount = runCatching { selector.select(250L) }.getOrElse { break }
-                if (readyCount <= 0) continue
+                val readyCount = runCatching { selector.select(250L) }.getOrElse { -1 }
+                if (readyCount < 0) break
+                if (readyCount == 0) continue
 
                 val keys = selector.selectedKeys().iterator()
                 while (keys.hasNext()) {
