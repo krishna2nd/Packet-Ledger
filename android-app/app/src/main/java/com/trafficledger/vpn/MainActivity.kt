@@ -22,19 +22,23 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val viewModel: TrafficViewModel by viewModels()
+    private var startupPrompted = false
 
     private val vpnPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        viewModel.refreshPermissionStatus()
         if (result.resultCode == Activity.RESULT_OK) {
             launchVpnService()
+        } else {
+            viewModel.notifyMessage("VPN permission is required to intercept traffic.")
         }
     }
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
-        requestVpnAndStart()
+        requestVpnPermissionAndStart()
     }
 
     private val createCsvLauncher = registerForActivityResult(
@@ -51,7 +55,8 @@ class MainActivity : ComponentActivity() {
             TrafficLedgerTheme {
                 TrafficLedgerScreen(
                     viewModel = viewModel,
-                    onStartVpn = ::ensureNotificationThenStartVpn,
+                    onRequestVpnPermission = ::ensureNotificationThenRequestVpn,
+                    onStartVpn = ::ensureNotificationThenRequestVpn,
                     onStopVpn = ::stopVpnService,
                     onSaveCsvClick = { suggestedName ->
                         createCsvLauncher.launch(suggestedName)
@@ -60,9 +65,21 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+
+        if (savedInstanceState == null && !startupPrompted) {
+            startupPrompted = true
+            window.decorView.post {
+                ensureNotificationThenRequestVpn()
+            }
+        }
     }
 
-    private fun ensureNotificationThenStartVpn() {
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshPermissionStatus()
+    }
+
+    private fun ensureNotificationThenRequestVpn() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 this,
@@ -73,11 +90,12 @@ class MainActivity : ComponentActivity() {
                 return
             }
         }
-        requestVpnAndStart()
+        requestVpnPermissionAndStart()
     }
 
-    private fun requestVpnAndStart() {
+    private fun requestVpnPermissionAndStart() {
         val prepareIntent = VpnService.prepare(this)
+        viewModel.refreshPermissionStatus()
         if (prepareIntent != null) {
             vpnPermissionLauncher.launch(prepareIntent)
         } else {

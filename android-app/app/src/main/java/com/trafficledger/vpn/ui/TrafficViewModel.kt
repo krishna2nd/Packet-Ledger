@@ -3,6 +3,7 @@ package com.trafficledger.vpn.ui
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import android.net.VpnService
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.trafficledger.vpn.TrafficLedgerApp
@@ -78,6 +79,9 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
     private val _maintenanceStats = MutableStateFlow(loadInitialMaintenanceStats())
     val maintenanceStats: StateFlow<MaintenanceStats> = _maintenanceStats.asStateFlow()
+
+    private val _vpnPermissionGranted = MutableStateFlow(VpnService.prepare(app) == null)
+    val vpnPermissionGranted: StateFlow<Boolean> = _vpnPermissionGranted.asStateFlow()
 
     val vpnState: StateFlow<VpnRuntimeState> = LocalTrafficVpnService.runtimeState
 
@@ -158,6 +162,14 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
     fun closeAppDetails() {
         _selectedApp.value = null
+    }
+
+    fun refreshPermissionStatus() {
+        _vpnPermissionGranted.value = VpnService.prepare(app) == null
+    }
+
+    fun notifyMessage(message: String) {
+        setStatusMessage(message)
     }
 
     fun flushCacheNow() {

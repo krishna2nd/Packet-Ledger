@@ -39,6 +39,8 @@ class TrafficLedgerApp : Application() {
             database = database,
             hitCache = domainHitCache
         )
-        RetentionCleanupWorker.schedule(this)
+        runCatching {
+            RetentionCleanupWorker.schedule(this)
+        }
     }
 }

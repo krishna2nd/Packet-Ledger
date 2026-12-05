@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -137,7 +138,16 @@ class LocalTrafficVpnService : VpnService() {
     private fun startVpnSession() {
         if (_runtimeState.value.isRunning) return
 
-        startForeground(NOTIFICATION_ID, buildNotification("Intercepting local traffic via 4,056-entry cache"))
+        val notification = buildNotification("Intercepting local traffic via 4,056-entry cache")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
 
         runCatching {
             val builder = Builder()
@@ -620,7 +630,7 @@ class LocalTrafficVpnService : VpnService() {
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setContentTitle("TrafficLedger Local VPN")
             .setContentText(text)
-            .setSmallIcon(android.R.drawable.stat_sys_vp_phone_call)
+            .setSmallIcon(R.drawable.ic_vpn_notification)
             .setOngoing(true)
             .setContentIntent(pendingLaunch)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop VPN", pendingStop)

@@ -81,12 +81,14 @@ import java.util.Locale
 @Composable
 fun TrafficLedgerScreen(
     viewModel: TrafficViewModel,
+    onRequestVpnPermission: () -> Unit,
     onStartVpn: () -> Unit,
     onStopVpn: () -> Unit,
     onSaveCsvClick: (suggestedFileName: String) -> Unit,
     onShareCsvClick: () -> Unit
 ) {
     val vpnState by viewModel.vpnState.collectAsStateWithLifecycle()
+    val vpnPermissionGranted by viewModel.vpnPermissionGranted.collectAsStateWithLifecycle()
     val granularity by viewModel.granularity.collectAsStateWithLifecycle()
     val activeTab by viewModel.activeTab.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
@@ -167,6 +169,46 @@ fun TrafficLedgerScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (!vpnPermissionGranted && !vpnState.isRunning) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "VPN Permission Required",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = "Allow local VPN routing to intercept domain, URL, and IP requests.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = onRequestVpnPermission,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text("Grant")
+                        }
+                    }
+                }
+            }
+
             // Compact summary metrics strip
             SummaryMetricsStrip(
                 cacheMetrics = cacheMetrics,
