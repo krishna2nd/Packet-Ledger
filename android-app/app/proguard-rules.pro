@@ -1,0 +1,2 @@
+-keep class com.trafficledger.vpn.data.db.** { *; }
+-dontwarn org.jetbrains.kotlinx.**

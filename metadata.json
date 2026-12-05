@@ -1,0 +1,6 @@
+{
+  "name": "TrafficLedger Android VPN",
+  "description": "Kotlin Android Studio local VPN traffic collector with 4,056-domain cache, hourly/daily/weekly/monthly reports, DB cleanup, and CSV export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
